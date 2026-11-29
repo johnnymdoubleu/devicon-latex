@@ -99,38 +99,6 @@ decorative icons. Document-wide accessibility still needs a tagged document
 and validation of the finished PDF.
 [LaTeX tagging guidance](https://tagging-project.latex-project.org/documentation/usage-instructions)
 
-## Build a release
-
-The source checkout needs Python 3 with `fonttools` and a TeX installation with
-`pltotf`, pdfLaTeX, XeLaTeX and the packages used by the example and manual.
-Run from the source root:
-
-```sh
-python3 -m pip install fonttools
-python3 scripts/release.py
-```
-
-The script uses bundled Devicon assets when run from the unpacked CTAN
-archive. From the source checkout it downloads the pinned GitHub commit
-archive. To specify a local ZIP or extracted repository root, run:
-
-```sh
-python3 scripts/release.py --upstream /path/to/devicon-master.zip
-```
-
-The build checks upstream file hashes and CSS mappings against the font,
-generates the pdfLaTeX font files, and compiles the example and full catalog
-with pdfLaTeX and XeLaTeX. Add `--verify-luatex` to repeat the compilation
-with LuaLaTeX. The build writes these files to `dist/`:
-
-| File | Purpose |
-| --- | --- |
-| `devicon-overleaf.zip` | Example project, runtime files, README and PDF manual |
-| `devicon-ctan.zip` | CTAN archive with the package, documentation and sources |
-| `devicon.pdf` | Manual and complete icon catalog |
-
-See `CTAN.md` for submission details.
-
 ## Licensing
 
 The LaTeX wrapper, documentation source and build script use the MIT License
