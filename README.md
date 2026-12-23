@@ -1,6 +1,6 @@
 # Devicon for LaTeX
 
-Version 0.2.2 · 27 November 2026
+Version 0.3.0 · 23 December 2026
 
 `devicon` makes the [Devicon](https://devicon.dev/) font available in pdfLaTeX,
 XeLaTeX and LuaLaTeX as `\devicon{<name>}`. The package uses the font and CSS names
@@ -12,84 +12,58 @@ The glyphs take the current text size and color.
 \documentclass{article}
 \usepackage{devicon}
 \begin{document}
-\devicon[artifact]{python-plain} Python \quad \devicon[artifact]{github-original} GitHub
+\devicon[plain]{python} Python \quad \devicon[original]{github} GitHub
 \end{document}
 ```
 
 ## Installation and use
 
-### Start a new Overleaf project
+`devicon` is available on [CTAN](https://ctan.org/pkg/devicon) and in TeX Live.
 
-Use **New Project → Upload Project** with the Overleaf release ZIP and compile
-`example.tex` with **pdfLaTeX**. [Uploading an Overleaf project](https://docs.overleaf.com/managing-projects-and-files/uploading-a-project)
+### Overleaf (Rolling TeX Live)
 
-### Add Devicon to an existing Overleaf project
+1. Open **Settings → TeX Live version** and select **Rolling TeX Live**.
+   [Selecting a TeX Live version and compiler](https://docs.overleaf.com/getting-started/recompiling-your-project/selecting-a-tex-live-version-and-latex-compiler)
+2. Add `\usepackage{devicon}` to the preamble of your main `.tex` file and
+   insert icons such as `\devicon[plain]{python}` in the document body.
+3. Click **Recompile**. Under **Settings → Compiler**, use **pdfLaTeX**,
+   **XeLaTeX**, or **LuaLaTeX**.
 
-1. Extract the Overleaf ZIP, or open the `devicon/` folder inside the extracted
-   CTAN archive.
-2. Use **Upload** above Overleaf's file list. Put these files in the project
-   root alongside your main `.tex` file. [Uploading files](https://docs.overleaf.com/managing-projects-and-files/adding-files-to-a-project/uploading-files-to-a-project)
-
-   | Files | What to upload |
-   | --- | --- |
-   | Package | `devicon.sty` and `devicon-glyphs.def` |
-   | Font | `devicon-2.18.0.ttf` |
-   | pdfLaTeX map | `devicon-pdftex.map` |
-   | pdfLaTeX encodings and metrics | All six `devicon-2-18-0-*.enc` and all six `devicon-2-18-0-*.tfm` files, numbered 0 to 5 |
-
-3. Add `\usepackage{devicon}` to the preamble of your main `.tex` file.
-   Put `\devicon{python-plain}` where you want the icon in the document body.
-4. Click **Recompile**. If you need to select a compiler, go to
-   **Settings → Compiler** and choose **pdfLaTeX**. [Overleaf compiler settings](https://docs.overleaf.com/getting-started/recompiling-your-project/selecting-a-tex-live-version-and-latex-compiler)
-
-### When Overleaf includes Devicon
-
-CTAN reviews and publishes new submissions. TeX Live aims to include
-qualifying packages within a few days after they appear on CTAN. A project
-can load `\usepackage{devicon}` directly once its selected Overleaf TeX Live
-version includes the package. [CTAN review process](https://ctan.org/file/help/ctan/CTAN-upload-addendum) · [TeX Live package inclusion](https://tug.org/texlive/pkgcontrib.html)
-
-Standard Overleaf updates TeX Live annually. The opt-in **Rolling TeX Live**
-experiment can pick up new packages in a monthly build after TeX Live adds
-them. For a submission in November 2026, August or September 2027 is a
-planning estimate for standard Overleaf, based on the 2025 and 2026 upgrades
-and subject to CTAN acceptance, TeX Live inclusion, and Overleaf's schedule.
-[Overleaf TeX Live policy](https://docs.overleaf.com/troubleshooting-and-support/tex-live) · [2025 upgrade](https://www.overleaf.com/blog/tex-live-2025-is-now-available) · [2026 upgrade](https://www.overleaf.com/blog/tex-live-2026-is-now-available)
+Standard Overleaf updates TeX Live annually, so projects on the standard
+release can load `\usepackage{devicon}` directly once that release includes
+the package. [Overleaf TeX Live policy](https://docs.overleaf.com/troubleshooting-and-support/tex-live)
 
 ### Local installation and usage notes
 
-- For a standalone local document, copy the same runtime files alongside
-  your main `.tex` file.
+- On TeX Live, install or update the package with `tlmgr install devicon` (or
+  use your distribution's package manager, such as MiKTeX Console).
 - The package requires LaTeX dated 2021-06-01 or newer. XeLaTeX and LuaLaTeX
   use `fontspec`. pdfLaTeX uses its PDF output mode and the bundled metrics,
   encodings and map, which the package loads automatically.
 - The manual `devicon.pdf` lists all accepted names. The command also accepts
-  the full CSS class, such as `\devicon{devicon-python-plain}`.
-- Use `\textcolor{blue}{\devicon{git-plain}}` with `xcolor` for a single-color
+  the full CSS class, such as `\devicon{devicon-python-plain}`, or a variant
+  option with the base name, such as `\devicon[plain]{python}`,
+  `\devicon[original]{github}`, `\devicon[line]{apache}`,
+  `\devicon[plain,wordmark]{python}`, or `\devicon[plain-wordmark]{python}`
+  (also `original-wordmark`, `line-wordmark`, and `wordmark`).
+- Use `\textcolor{blue}{\devicon[plain]{git}}` with `xcolor` for a single-color
   glyph. Use the font variants listed in the manual.
-
-For a local TEXMF installation, put the files in these directories and
-refresh the filename database if your TeX distribution requires it.
-
-| Files | TEXMF directory |
-| --- | --- |
-| `.sty`, `.def` | `tex/latex/devicon/` |
-| `.ttf` | `fonts/truetype/public/devicon/` |
-| `.tfm` | `fonts/tfm/public/devicon/` |
-| `.enc` | `fonts/enc/dvips/devicon/` |
-| `.map` | `fonts/map/pdftex/devicon/` |
 
 ## Accessible icons
 
-Devicon glyphs use Unicode Private Use Area code points. `\devicon` supplies
-PDF `ActualText` so those code points have readable replacement text. The
-default comes from the icon name, with the variant suffix removed. Use
-`actualtext` with plain text when the label or the meaning depends on context.
-When nearby text already conveys the meaning, use `artifact`.
+Devicon glyphs use Unicode Private Use Area code points. Icons default to
+`artifact` (decorative) so you do not need to pass `artifact` when nearby text
+already conveys the meaning. For standalone icons, pass `artifact=false` to
+emit built-in PDF `ActualText`, or pass `actualtext` with a custom plain-text
+label (which automatically disables `artifact`). Built-in labels include
+curated display names for acronyms and symbols such as `C++`, `C#`, `.NET`,
+`VS Code`, and `AWS`, falling back to the base icon name with `-` and `_`
+replaced by spaces.
 
 ```latex
-\devicon[actualtext={GitHub}]{github-original}
-\devicon[artifact]{github-original} GitHub
+\devicon[original]{github} GitHub
+\devicon[artifact=false,plain]{cplusplus}
+\devicon[actualtext={GitHub},original]{github}
 ```
 
 In a document with LaTeX PDF tagging active, meaningful icons use a `Span`

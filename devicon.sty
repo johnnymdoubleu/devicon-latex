@@ -1,6 +1,6 @@
 % SPDX-License-Identifier: MIT
 \NeedsTeXFormat{LaTeX2e}[2021-06-01]
-\ProvidesExplPackage{devicon}{2026-11-27}{0.2.2}
+\ProvidesExplPackage{devicon}{2026-12-23}{0.3.0}
   {Devicon glyphs for pdfLaTeX, XeLaTeX and LuaLaTeX}
 
 \RequirePackage{accsupp}
@@ -17,19 +17,57 @@
   { Use~a~case-sensitive~name~listed~in~the~devicon~manual. }
 
 \tl_new:N \l__devicon_name_tl
+\tl_new:N \l__devicon_base_tl
+\tl_new:N \l__devicon_variant_tl
 \tl_new:N \l__devicon_actualtext_tl
 \str_new:N \l__devicon_actualtext_hex_str
 \bool_new:N \l__devicon_artifact_bool
+\bool_new:N \l__devicon_wordmark_bool
+\bool_new:N \l__devicon_actualtext_set_bool
 \keys_define:nn { devicon }
   {
-    actualtext .tl_set:N = \l__devicon_actualtext_tl,
+    actualtext .code:n =
+      {
+        \tl_set:Nn \l__devicon_actualtext_tl {#1}
+        \bool_set_true:N \l__devicon_actualtext_set_bool
+        \bool_set_false:N \l__devicon_artifact_bool
+      },
     actualtext .value_required:n = true,
     artifact .bool_set:N = \l__devicon_artifact_bool,
     artifact .default:n = true,
+    plain .code:n = { \tl_set:Nn \l__devicon_variant_tl { plain } },
+    plain .value_forbidden:n = true,
+    original .code:n = { \tl_set:Nn \l__devicon_variant_tl { original } },
+    original .value_forbidden:n = true,
+    line .code:n = { \tl_set:Nn \l__devicon_variant_tl { line } },
+    line .value_forbidden:n = true,
+    wordmark .bool_set:N = \l__devicon_wordmark_bool,
+    wordmark .default:n = true,
+    plain-wordmark .code:n =
+      {
+        \tl_set:Nn \l__devicon_variant_tl { plain }
+        \bool_set_true:N \l__devicon_wordmark_bool
+      },
+    plain-wordmark .value_forbidden:n = true,
+    original-wordmark .code:n =
+      {
+        \tl_set:Nn \l__devicon_variant_tl { original }
+        \bool_set_true:N \l__devicon_wordmark_bool
+      },
+    original-wordmark .value_forbidden:n = true,
+    line-wordmark .code:n =
+      {
+        \tl_set:Nn \l__devicon_variant_tl { line }
+        \bool_set_true:N \l__devicon_wordmark_bool
+      },
+    line-wordmark .value_forbidden:n = true,
   }
 
 \cs_new_protected:Npn \__devicon_declare:nnnn #1#2#3#4
   { \cs_new:cpn { __devicon_glyph_#1: } { \__devicon_glyph:nnn {#2} {#3} {#4} } }
+
+\cs_new_protected:Npn \__devicon_declare_actualtext:nn #1#2
+  { \tl_const:cx { c__devicon_actualtext_#1_tl } {#2} }
 
 \sys_if_engine_pdftex:TF
   {
@@ -94,23 +132,69 @@
     \tag_mc_begin_pop:n { }
   }
 
+\cs_new_protected:Npn \__devicon_resolve_name:n #1
+  {
+    \tl_set:Nx \l__devicon_name_tl { \tl_trim_spaces:n {#1} }
+    \tl_set:Nx \l__devicon_name_tl { \tl_to_str:V \l__devicon_name_tl }
+    \tl_if_empty:NTF \l__devicon_variant_tl
+      {
+        \bool_if:NT \l__devicon_wordmark_bool
+          {
+            \cs_if_exist:cF { __devicon_glyph_\l__devicon_name_tl : }
+              { \regex_replace_once:nnN { \A devicon- } { } \l__devicon_name_tl }
+            \regex_match:nVTF { -wordmark\Z } \l__devicon_name_tl
+              { }
+              { \tl_put_right:Nn \l__devicon_name_tl { -wordmark } }
+          }
+        \cs_if_exist:cF { __devicon_glyph_\l__devicon_name_tl : }
+          { \regex_replace_once:nnN { \A devicon- } { } \l__devicon_name_tl }
+      }
+      {
+        \tl_put_right:Nn \l__devicon_name_tl { - }
+        \tl_put_right:NV \l__devicon_name_tl \l__devicon_variant_tl
+        \bool_if:NT \l__devicon_wordmark_bool
+          { \tl_put_right:Nn \l__devicon_name_tl { -wordmark } }
+        \cs_if_exist:cF { __devicon_glyph_\l__devicon_name_tl : }
+          { \regex_replace_once:nnN { \A devicon- } { } \l__devicon_name_tl }
+      }
+  }
+
+\cs_new_protected:Npn \__devicon_set_default_actualtext:
+  {
+    \tl_set_eq:NN \l__devicon_base_tl \l__devicon_name_tl
+    \regex_replace_once:nnN { -(plain|original|line)(-wordmark)?\Z | -wordmark\Z }
+      { } \l__devicon_base_tl
+    \cs_if_exist:cTF { c__devicon_actualtext_\l__devicon_base_tl _tl }
+      { \tl_set_eq:Nc \l__devicon_actualtext_tl { c__devicon_actualtext_\l__devicon_base_tl _tl } }
+      {
+        \tl_set_eq:NN \l__devicon_actualtext_tl \l__devicon_base_tl
+        \regex_replace_all:nnN { [-_] } { \c{c_space_tl} } \l__devicon_actualtext_tl
+        \tl_set:Nx \l__devicon_actualtext_tl { \l__devicon_actualtext_tl }
+      }
+  }
+
 \cs_new_protected:Npn \__devicon_print:nn #1#2
   {
-    \tl_set:Nx \l__devicon_name_tl { \tl_trim_spaces:n {#2} }
-    \tl_set:Nx \l__devicon_name_tl { \tl_to_str:V \l__devicon_name_tl }
-    \cs_if_exist:cF { __devicon_glyph_\l__devicon_name_tl : }
-      { \regex_replace_once:nnN { \A devicon- } { } \l__devicon_name_tl }
+    \group_begin:
+    \tl_clear:N \l__devicon_variant_tl
+    \bool_set_false:N \l__devicon_wordmark_bool
+    \bool_set_true:N \l__devicon_artifact_bool
+    \bool_set_false:N \l__devicon_actualtext_set_bool
+    \tl_clear:N \l__devicon_actualtext_tl
+    \keys_set:nn { devicon } {#1}
+    \__devicon_resolve_name:n {#2}
     \cs_if_exist:cTF { __devicon_glyph_\l__devicon_name_tl : }
       {
         \mode_leave_vertical:
-        \group_begin:
-        \tl_set_eq:NN \l__devicon_actualtext_tl \l__devicon_name_tl
-        \regex_replace_once:nnN { -(plain|original|line)(-wordmark)?\Z | -wordmark\Z }
-          { } \l__devicon_actualtext_tl
-        \regex_replace_all:nnN { [-_] } { \c{c_space_tl} } \l__devicon_actualtext_tl
-        \tl_set:Nx \l__devicon_actualtext_tl { \l__devicon_actualtext_tl }
-        \keys_set:nn { devicon } {#1}
-        \tl_if_blank:VT \l__devicon_actualtext_tl { \bool_set_true:N \l__devicon_artifact_bool }
+        \tl_if_blank:VT \l__devicon_actualtext_tl
+          {
+            \bool_if:NT \l__devicon_actualtext_set_bool
+              { \bool_set_true:N \l__devicon_artifact_bool }
+          }
+        \bool_lazy_and:nnT
+          { ! \l__devicon_artifact_bool }
+          { ! \l__devicon_actualtext_set_bool }
+          { \__devicon_set_default_actualtext: }
         \bool_if:NT \l__devicon_artifact_bool { \tl_clear:N \l__devicon_actualtext_tl }
         \bool_lazy_and:nnTF { \cs_if_exist_p:N \tag_if_active_p: } { \tag_if_active_p: }
           {
@@ -124,9 +208,9 @@
                   { \use:c { __devicon_glyph_\l__devicon_name_tl : } }
               }
           }
-        \group_end:
       }
-      { \msg_error:nnx { devicon } { unknown-icon } { \tl_to_str:n {#2} } }
+      { \msg_error:nnx { devicon } { unknown-icon } { \tl_to_str:V \l__devicon_name_tl } }
+    \group_end:
   }
 
 \NewDocumentCommand \devicon { O{} m } { \__devicon_print:nn {#1} {#2} }
